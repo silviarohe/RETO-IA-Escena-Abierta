@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model UsuarioInterno {
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  email         String   @unique
+  password      String
+  rol           String   // ADMINISTRACION, DIRECCION, COLABORADOR
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+}
+
+model Participante {
+  id             Int           @id @default(autoincrement())
+  nombre         String
+  apellidos      String
+  email          String        @unique
+  telefono       String?
+  notas          String?
+  inscripciones  Inscripcion[]
+  comunicaciones Comunicacion[]
+  creadoEn       DateTime      @default(now())
+  actualizadoEn  DateTime      @updatedAt
+}
+
+model Actividad {
+  id             Int                  @id @default(autoincrement())
+  titulo         String
+  descripcion    String?
+  fechaInicio    DateTime
+  fechaFin       DateTime
+  aforoMaximo    Int
+  estado         String               @default("BORRADOR") // BORRADOR, ABIERTA, CERRADA, CANCELADA
+  inscripciones  Inscripcion[]
+  colaboradores  ColaboradorActividad[]
+  comunicaciones Comunicacion[]
+  creadoEn       DateTime             @default(now())
+  actualizadoEn  DateTime             @updatedAt
+}
+
+model Inscripcion {
+  id                Int        @id @default(autoincrement())
+  participante      Participante @relation(fields: [participanteId], references: [id])
+  participanteId    Int
+  actividad         Actividad   @relation(fields: [actividadId], references: [id])
+  actividadId       Int
+  estado            String      @default("PENDIENTE") // PENDIENTE, CONFIRMADA, CANCELADA, EN_ESPERA
+  fechaInscripcion  DateTime    @default(now())
+  canceladaPor      String?
+  motivoCancelacion String?
+
+  pagos             Pago[]
+
+  @@unique([participanteId, actividadId], name: "inscripcion_unica_participante_actividad")
+}
+
+model Pago {
+  id               Int          @id @default(autoincrement())
+  inscripcion      Inscripcion  @relation(fields: [inscripcionId], references: [id])
+  inscripcionId    Int
+  importe          Float
+  estado           String       @default("PENDIENTE") // PENDIENTE, REGISTRADO, VALIDADO
+  fechaPago        DateTime?
+  metodo           String?
+  referenciaExterna String?
+  creadoEn         DateTime     @default(now())
+  actualizadoEn    DateTime     @updatedAt
+}
+
+model Comunicacion {
+  id             Int           @id @default(autoincrement())
+  participante   Participante? @relation(fields: [participanteId], references: [id])
+  participanteId Int?
+  actividad      Actividad?    @relation(fields: [actividadId], references: [id])
+  actividadId    Int?
+  tipo           String
+  canal          String
+  asunto         String
+  cuerpo         String
+  enviadoPor     String
+  enviadoEn      DateTime      @default(now())
+}
+
+model ColaboradorActividad {
+  id             Int       @id @default(autoincrement())
+  nombre         String
+  rolDescripcion String?
+  actividad      Actividad @relation(fields: [actividadId], references: [id])
+  actividadId    Int
+}

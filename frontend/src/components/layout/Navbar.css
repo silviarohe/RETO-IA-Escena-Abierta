@@ -1,0 +1,30 @@
+.ea-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #283593;
+  color: white;
+  padding: 0.5rem 1rem;
+}
+
+.ea-navbar a {
+  margin-right: 1rem;
+  color: #fff;
+}
+
+.ea-navbar-brand {
+  font-weight: bold;
+  margin-right: 1.5rem;
+}
+
+.ea-navbar-right span {
+  margin-right: 0.75rem;
+}
+
+.ea-navbar-right button {
+  background-color: #f44336;
+  border: none;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+}
